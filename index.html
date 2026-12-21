@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#FFCC00">
+  <title>Sblocca BikeMi</title>
+
+  <!-- Icona per lo shortcut sulla home (giallo BikeMi con bici) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23FFCC00'/%3E%3Cg fill='none' stroke='%231F1F1F' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='28' cy='64' r='14'/%3E%3Ccircle cx='72' cy='64' r='14'/%3E%3Cpath d='M28 64 L45 40 L63 40 L72 64 M45 40 L52 64 L28 64 M40 34 L50 34 M61 32 L68 32 L63 40'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FFCC00'/%3E%3Cg fill='none' stroke='%231F1F1F' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='28' cy='64' r='14'/%3E%3Ccircle cx='72' cy='64' r='14'/%3E%3Cpath d='M28 64 L45 40 L63 40 L72 64 M45 40 L52 64 L28 64 M40 34 L50 34 M61 32 L68 32 L63 40'/%3E%3C/g%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bikemi-yellow: #FFCC00;
+      --bikemi-yellow-dark: #E6B800;
+      --text-primary: #1F1F1F;
+      --text-secondary: #666666;
+      --text-on-yellow-muted: #5C4B00;
+      --icon-gray: #9E9E9E;
+      --divider: #EAEAEA;
+      --bg-white: #FFFFFF;
+      --error-red: #C62828;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-white);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra superiore stile BikeMi */
+    .app-bar {
+      background-color: var(--bikemi-yellow);
+      height: 56px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .app-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .app-bar h1 {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: 0.15px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      background-color: rgba(0, 0, 0, 0.08);
+    }
+
+    /* Contenuto principale */
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Card gialla principale */
+    .unlock-card {
+      background-color: var(--bikemi-yellow);
+      border-radius: 8px;
+      padding: 20px 18px 22px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      margin-bottom: 18px;
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      color: var(--text-on-yellow-muted);
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      max-width: 300px;
+      margin: 0 auto 12px;
+    }
+
+    .code-input {
+      width: 100%;
+      background-color: var(--bg-white);
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 14px 44px 14px 44px;
+      font-family: inherit;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-align: center;
+      color: var(--text-primary);
+      outline: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      transition: border-color 0.15s ease;
+    }
+
+    .code-input::placeholder {
+      color: #BDBDBD;
+      font-weight: 400;
+      letter-spacing: 1px;
+      font-size: 20px;
+    }
+
+    .code-input:focus {
+      border-color: var(--text-primary);
+    }
+
+    .code-input.error {
+      border-color: var(--error-red);
+      animation: shake 0.25s ease-in-out;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: #EEEEEE;
+      color: #555555;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-btn.visible {
+      display: flex;
+    }
+
+    .url-preview {
+      font-size: 13px;
+      color: var(--text-on-yellow-muted);
+      min-height: 18px;
+      word-break: break-all;
+    }
+
+    .url-preview.error-text {
+      color: var(--error-red);
+      font-weight: 500;
+    }
+
+    /* Pulsante pillola stile "SCRIVICI" */
+    .primary-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background-color: var(--bikemi-yellow);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 15px 24px;
+      border-radius: 9999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+      transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .primary-btn:active {
+      background-color: var(--bikemi-yellow-dark);
+      transform: scale(0.99);
+    }
+
+    .primary-btn.disabled {
+      opacity: 0.55;
+    }
+
+    /* Sezione lista stile menu BikeMi */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 24px;
+      padding: 0 2px 8px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .text-action {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .history-list {
+      list-style: none;
+    }
+
+    .history-item a {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 15px 4px;
+      text-decoration: none;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .history-item a:active {
+      background-color: #FAFAFA;
+    }
+
+    .history-icon {
+      color: var(--icon-gray);
+      flex-shrink: 0;
+    }
+
+    .history-info {
+      flex: 1;
+    }
+
+    .history-code {
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+
+    .history-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .history-arrow {
+      color: #BDBDBD;
+    }
+
+    .empty-state {
+      padding: 20px 4px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--divider);
+    }
+
+    /* Box info opzionale */
+    .info-box {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      background-color: #F7F7F7;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .info-box.open {
+      display: block;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-bar">
+    <div class="app-bar-left">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="5.5" cy="17.5" r="3.5"/>
+        <circle cx="18.5" cy="17.5" r="3.5"/>
+        <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
+      </svg>
+      <h1>Sblocca BikeMi</h1>
+    </div>
+    <button type="button" class="icon-btn" id="infoBtn" aria-label="Informazioni">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="16" x2="12" y2="12"/>
+        <line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="container">
+    <form id="unlockForm" novalidate>
+      <!-- Card gialla principale -->
+      <section class="unlock-card">
+        <div class="card-subtitle">Sblocco rapido bicicletta</div>
+        <div class="card-title">Inserisci il codice bici</div>
+
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="bikeCode"
+            class="code-input"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            placeholder="12345"
+            autocomplete="off"
+            autofocus
+            aria-label="Codice numerico della bicicletta"
+          >
+          <button type="button" id="clearBtn" class="clear-btn" aria-label="Cancella codice">&times;</button>
+        </div>
+
+        <div id="statusText" class="url-preview">Inserisci il codice numerico riportato sulla bici</div>
+      </section>
+
+      <!-- Pulsante principale: usa un tag <a> nativo per attivare subito l'app BikeMi -->
+      <a href="#" id="unlockLink" class="primary-btn disabled" role="button">
+        Sblocca bici
+      </a>
+    </form>
+
+    <!-- Box informativo a comparsa -->
+    <div id="infoBox" class="info-box">
+      Digita il codice numerico riportato sulla bicicletta e premi <strong>SBLOCCA BICI</strong>.
+      Verrai reindirizzato a <code>https://app.bikemi.com/vehicle?code=...</code> per aprire direttamente la schermata di conferma nell'app BikeMi.
+    </div>
+
+    <!-- Lista ultimi codici (salvati solo sul dispositivo) -->
+    <div class="section-header">
+      <span class="section-title">Ultimi codici usati</span>
+      <button type="button" id="clearHistoryBtn" class="text-action" style="display: none;">Cancella</button>
+    </div>
+    <ul id="historyList" class="history-list"></ul>
+  </main>
+
+  <script>
+    const BASE_URL = 'https://app.bikemi.com/vehicle?code=';
+    const STORAGE_KEY = 'bikemi_recent_codes';
+
+    const form = document.getElementById('unlockForm');
+    const codeInput = document.getElementById('bikeCode');
+    const clearBtn = document.getElementById('clearBtn');
+    const unlockLink = document.getElementById('unlockLink');
+    const statusText = document.getElementById('statusText');
+    const historyList = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const infoBtn = document.getElementById('infoBtn');
+    const infoBox = document.getElementById('infoBox');
+
+    function isValidCode(code) {
+      return /^\d+$/.test(code);
+    }
+
+    function updateUI() {
+      const cleanValue = codeInput.value.replace(/\D/g, '');
+      if (codeInput.value !== cleanValue) {
+        codeInput.value = cleanValue;
+      }
+
+      clearBtn.classList.toggle('visible', cleanValue.length > 0);
+      codeInput.classList.remove('error');
+      statusText.classList.remove('error-text');
+
+      if (isValidCode(cleanValue)) {
+        const fullUrl = BASE_URL + cleanValue;
+        unlockLink.href = fullUrl;
+        unlockLink.classList.remove('disabled');
+        statusText.textContent = 'app.bikemi.com/vehicle?code=' + cleanValue;
+      } else {
+        unlockLink.href = '#';
+        unlockLink.classList.add('disabled');
+        statusText.textContent = 'Inserisci il codice numerico riportato sulla bici';
+      }
+    }
+
+    function showValidationError() {
+      codeInput.classList.remove('error');
+      void codeInput.offsetWidth;
+      codeInput.classList.add('error');
+      statusText.textContent = 'Inserisci almeno una cifra numerica';
+      statusText.classList.add('error-text');
+      codeInput.focus();
+    }
+
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveToHistory(code) {
+      try {
+        const now = new Date();
+        const timeStr = now.toLocaleDateString('it-IT', {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        const updated = [
+          { code, time: timeStr },
+          ...getHistory().filter(item => item.code !== code)
+        ].slice(0, 5);
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        renderHistory();
+      } catch {
+        // Ignora se localStorage non è disponibile
+      }
+    }
+
+    function renderHistory() {
+      const items = getHistory();
+      historyList.innerHTML = '';
+
+      if (items.length === 0) {
+        clearHistoryBtn.style.display = 'none';
+        historyList.innerHTML = '<li class="empty-state">Nessun codice recente salvato su questo dispositivo.</li>';
+        return;
+      }
+
+      clearHistoryBtn.style.display = 'inline';
+
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'history-item';
+
+        const a = document.createElement('a');
+        a.href = BASE_URL + item.code;
+        a.addEventListener('click', () => saveToHistory(item.code));
+
+        a.innerHTML = `
+          <svg class="history-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <div class="history-info">
+            <div class="history-code">Bici #${item.code}</div>
+            <div class="history-meta">${item.time}</div>
+          </div>
+          <svg class="history-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        `;
+
+        li.appendChild(a);
+        historyList.appendChild(li);
+      });
+    }
+
+    codeInput.addEventListener('input', updateUI);
+
+    clearBtn.addEventListener('click', () => {
+      codeInput.value = '';
+      updateUI();
+      codeInput.focus();
+    });
+
+    unlockLink.addEventListener('click', (e) => {
+      const code = codeInput.value.trim();
+      if (!isValidCode(code)) {
+        e.preventDefault();
+        showValidationError();
+        return;
+      }
+      saveToHistory(code);
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = codeInput.value.trim();
+      if (!isValidCode(code)) {
+        showValidationError();
+        return;
+      }
+      saveToHistory(code);
+      window.location.href = BASE_URL + code;
+    });
+
+    clearHistoryBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    });
+
+    infoBtn.addEventListener('click', () => {
+      infoBox.classList.toggle('open');
+    });
+
+    renderHistory();
+    updateUI();
+  </script>
+</body>
+</html>
